@@ -1,0 +1,25 @@
+name: Build Nova3500 World-Tournament Release
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile Nova3500 AVX2 64-bit
+        run: g++ -O3 -mavx2 -DNDEBUG -pthread -static -std=c++17 main.cc -o Nova3500-avx2.exe
+      - name: Compile Nova3500 Generic 64-bit
+        run: g++ -O3 -DNDEBUG -pthread -static -std=c++17 main.cc -o Nova3500-generic.exe
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0
+          name: Nova3500 NNUE v1.0 (World-Tournament Edition)
+          files: |
+            Nova3500-avx2.exe
+            Nova3500-generic.exe
+

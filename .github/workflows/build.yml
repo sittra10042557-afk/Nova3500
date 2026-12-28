@@ -1,25 +1,43 @@
 name: Build Nova3500 World-Tournament Release
+
 on:
   push:
-    branches: [ main ]
+    branches: [ "main" ]
   workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
-  build:
+  build-windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Compile Nova3500 AVX2 64-bit
-        run: g++ -O3 -mavx2 -DNDEBUG -pthread -static -std=c++17 main.cc -o Nova3500-avx2.exe
-      - name: Compile Nova3500 Generic 64-bit
-        run: g++ -O3 -DNDEBUG -pthread -static -std=c++17 main.cc -o Nova3500-generic.exe
-      - name: Create GitHub Release
+      - name: Compile Windows AVX2 & Generic
+        run: |
+          g++ -O3 -DNDEBUG -mavx2 -pthread -std=c++17 main.cc -o Nova3500-avx2.exe
+          g++ -O3 -DNDEBUG -pthread -std=c++17 main.cc -o Nova3500-generic.exe
+      - name: Upload Windows Binaries
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0
-          name: Nova3500 NNUE v1.0 (World-Tournament Edition)
+          tag_name: v5.5
+          name: Nova3500 NNUE 5.5 Ultra (World-Tournament Edition)
           files: |
             Nova3500-avx2.exe
             Nova3500-generic.exe
 
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile Linux x64 (For TCEC & CCC Servers)
+        run: |
+          g++ -O3 -DNDEBUG -march=native -pthread -std=c++17 main.cc -o Nova3500-linux-x64
+          chmod +x Nova3500-linux-x64
+      - name: Upload Linux Binary
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v5.5
+          name: Nova3500 NNUE 5.5 Ultra (World-Tournament Edition)
+          files: |
+            Nova3500-linux-x64
